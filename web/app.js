@@ -13,6 +13,9 @@ const propertySummary = document.getElementById('propertySummary');
 const propertyShowAllBtn = document.getElementById('propertyShowAll');
 const feedbackForm = document.getElementById('feedbackForm');
 const feedbackText = document.getElementById('feedbackText');
+const feedbackEmail = document.getElementById('feedbackEmail');
+const feedbackBotcheck = document.getElementById('feedbackBotcheck');
+const feedbackSubmit = document.getElementById('feedbackSubmit');
 const feedbackStatus = document.getElementById('feedbackStatus');
 const freshnessSummary = document.getElementById('freshnessSummary');
 const freshnessList = document.getElementById('freshnessList');
@@ -25,9 +28,7 @@ let limits = [];
 let properties = [];
 let currentPropertyMatches = [];
 let showAllProperties = false;
-const APP_INSTANCE_ID_KEY = 'mfte_app_instance_id';
-const LAST_DAU_DAY_KEY = 'mfte_last_dau_day';
-const EVENT_THROTTLE_PREFIX = 'mfte_event_last_';
+const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
 const PROGRAM_URLS = {
   'Seattle Office of Housing': 'https://www.seattle.gov/housing/renters/find-housing',
   'ARCH Rental Program': 'https://www.archhousing.org/rental-program',
@@ -35,53 +36,32 @@ const PROGRAM_URLS = {
   HASCO: 'https://hasco.org/applicants/info-on-eligibility/',
   'HUD AMI Baseline': 'https://www.huduser.gov/portal/datasets/il.html',
 };
-let appConfig = { feedbackApiUrl: '', analyticsApiUrl: '' };
+const siteConfig = window.SITE_CONFIG || {};
+const pendingEvents = [];
+let trackingReady = false;
 
-function getAppInstanceId() {
-  const existing = localStorage.getItem(APP_INSTANCE_ID_KEY);
-  if (existing) return existing;
-  const generated = (window.crypto && window.crypto.randomUUID)
-    ? window.crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  localStorage.setItem(APP_INSTANCE_ID_KEY, generated);
-  return generated;
+// Page views and events go to GoatCounter. It counts each event name once per visit.
+// Never put what people type (income, household size) in an event name.
+function initTracking() {
+  if (!siteConfig.goatcounterUrl) return;
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://gc.zgo.at/count.js';
+  script.dataset.goatcounter = siteConfig.goatcounterUrl;
+  script.addEventListener('load', () => {
+    trackingReady = true;
+    pendingEvents.splice(0).forEach(track);
+  });
+  document.head.appendChild(script);
 }
 
-function getIsoUtcDay() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function shouldSendThrottledEvent(eventType, minSeconds) {
-  const key = `${EVENT_THROTTLE_PREFIX}${eventType}`;
-  const now = Date.now();
-  const last = Number(localStorage.getItem(key) || 0);
-  if (Number.isFinite(last) && last > 0 && now - last < minSeconds * 1000) return false;
-  localStorage.setItem(key, String(now));
-  return true;
-}
-
-function sendAnalyticsEvent(eventType) {
-  if (!appConfig.analyticsApiUrl) return;
-  const payload = {
-    eventType,
-    clientId: getAppInstanceId(),
-    sentAt: new Date().toISOString(),
-    page: window.location.pathname,
-  };
-  fetch(appConfig.analyticsApiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    keepalive: true,
-  }).catch(() => {});
-}
-
-function trackDailyActive() {
-  const today = getIsoUtcDay();
-  const lastDay = localStorage.getItem(LAST_DAU_DAY_KEY);
-  if (lastDay === today) return;
-  localStorage.setItem(LAST_DAU_DAY_KEY, today);
-  sendAnalyticsEvent('daily_active');
+function track(name) {
+  if (!siteConfig.goatcounterUrl) return;
+  if (!trackingReady) {
+    pendingEvents.push(name);
+    return;
+  }
+  window.goatcounter.count({ path: name, title: name, event: true });
 }
 
 function setTheme(theme) {
@@ -319,7 +299,7 @@ function renderProgramMatches(rows) {
       : 'N/A';
     const safeProgramUrl = normalizeHttpUrl(row.programUrl);
     const linkHtml = safeProgramUrl
-      ? `<a href="${escapeHtml(safeProgramUrl)}" target="_blank" rel="noopener noreferrer">Open</a>`
+      ? `<a data-track="${escapeHtml(`program-link: ${row.programLabel}`)}" href="${escapeHtml(safeProgramUrl)}" target="_blank" rel="noopener noreferrer">Open</a>`
       : 'N/A';
     tr.innerHTML = `
       <td data-label="Region">${escapeHtml(row.region)}</td>
@@ -407,15 +387,15 @@ function renderPropertyMatches(rows) {
     const contactParts = [];
     const safeWebsite = normalizeHttpUrl(row.website);
     if (safeWebsite) {
-      contactParts.push(`<a href="${escapeHtml(safeWebsite)}" target="_blank" rel="noopener noreferrer">Website</a>`);
+      contactParts.push(`<a data-track="${escapeHtml(`property-website: ${row.property_name || 'unknown'}`)}" href="${escapeHtml(safeWebsite)}" target="_blank" rel="noopener noreferrer">Website</a>`);
     }
     const safePhoneTel = normalizePhoneForTel(row.phone);
     if (safePhoneTel) {
-      contactParts.push(`<a href="tel:${encodeURIComponent(safePhoneTel)}">${escapeHtml(row.phone)}</a>`);
+      contactParts.push(`<a data-track="${escapeHtml(`property-phone: ${row.property_name || 'unknown'}`)}" href="tel:${encodeURIComponent(safePhoneTel)}">${escapeHtml(row.phone)}</a>`);
     }
     const safeSourceUrl = normalizeHttpUrl(row.source_item_url);
     if (!contactParts.length && safeSourceUrl) {
-      contactParts.push(`<a href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>`);
+      contactParts.push(`<a data-track="${escapeHtml(`property-source: ${row.property_name || 'unknown'}`)}" href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>`);
     }
     const propertyCellHtml = `${escapeHtml(row.property_name || 'N/A')}${
       row.address ? `<br><span class="meta">${escapeHtml(row.address)}</span>` : ''
@@ -450,43 +430,38 @@ async function submitFeedback(event) {
     feedbackStatus.textContent = 'Please enter feedback before submitting.';
     return;
   }
-  if (!appConfig.feedbackApiUrl) {
-    feedbackStatus.textContent = 'Feedback endpoint is not configured yet.';
+  if (!siteConfig.web3formsKey) {
+    feedbackStatus.textContent = 'Feedback is not set up yet.';
     return;
   }
 
   feedbackStatus.textContent = 'Sending...';
+  feedbackSubmit.disabled = true;
   try {
     const payload = {
+      access_key: siteConfig.web3formsKey,
+      subject: 'MFTE calculator feedback',
+      from_name: 'MFTE calculator',
       message: text,
-      submittedAt: new Date().toISOString(),
-      userInput: getInput(),
-      userAgent: navigator.userAgent,
-      page: window.location.href,
+      botcheck: feedbackBotcheck.checked,
     };
-    const resp = await fetch(appConfig.feedbackApiUrl, {
+    const email = feedbackEmail.value.trim();
+    if (email) payload.email = email;
+    const resp = await fetch(FORM_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
     });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const result = await resp.json();
+    if (!resp.ok || !result.success) throw new Error(`HTTP ${resp.status}`);
     feedbackStatus.textContent = 'Thanks, feedback sent.';
-    feedbackText.value = '';
-    sendAnalyticsEvent('feedback_submitted');
+    feedbackForm.reset();
+    track('feedback-sent');
   } catch (err) {
     console.error(err);
     feedbackStatus.textContent = 'Could not send feedback. Please try again.';
-  }
-}
-
-async function loadConfig() {
-  try {
-    const response = await fetch('/web/config.json');
-    if (!response.ok) return;
-    const cfg = await response.json();
-    appConfig = { ...appConfig, ...cfg };
-  } catch (err) {
-    console.warn('Config load skipped', err);
+  } finally {
+    feedbackSubmit.disabled = false;
   }
 }
 
@@ -578,7 +553,7 @@ function renderFreshness() {
 
 async function loadData() {
   try {
-    const response = await fetch('/web/data/limits.json');
+    const response = await fetch('web/data/limits.json');
     if (!response.ok) throw new Error('Failed to load limits.json');
     const data = await response.json();
     limits = data.map((row) => ({
@@ -599,7 +574,7 @@ async function loadData() {
 
 async function loadProperties() {
   try {
-    const response = await fetch('/web/data/properties.json');
+    const response = await fetch('web/data/properties.json');
     if (!response.ok) throw new Error('Failed to load properties.json');
     const data = await response.json();
     properties = data.map((row) => ({
@@ -618,7 +593,7 @@ async function loadProperties() {
 
 recalcBtn.addEventListener('click', recalc);
 recalcBtn.addEventListener('click', () => {
-  if (shouldSendThrottledEvent('recalculate', 60)) sendAnalyticsEvent('recalculate');
+  track('calculator-used');
 });
 themeToggleBtn.addEventListener('click', () => {
   const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -627,7 +602,7 @@ themeToggleBtn.addEventListener('click', () => {
 [householdInput, incomeInput, bedroomsSelect].forEach((el) => {
   el.addEventListener('change', recalc);
   el.addEventListener('change', () => {
-    if (shouldSendThrottledEvent('recalculate', 60)) sendAnalyticsEvent('recalculate');
+    track('calculator-used');
   });
 });
 function initHelpfulButtons() {
@@ -644,7 +619,7 @@ function recordHelpful(vote) {
   if (localStorage.getItem(HELPFUL_VOTE_KEY)) return;
   localStorage.setItem(HELPFUL_VOTE_KEY, vote);
   markHelpfulVoted(vote, true);
-  sendAnalyticsEvent(vote === 'yes' ? 'helpful_yes' : 'helpful_no');
+  track(vote === 'yes' ? 'helpful-yes' : 'helpful-no');
 }
 
 function markHelpfulVoted(vote, justVoted) {
@@ -669,11 +644,21 @@ feedbackForm.addEventListener('submit', submitFeedback);
 propertyShowAllBtn.addEventListener('click', () => {
   showAllProperties = !showAllProperties;
   renderPropertyMatches(currentPropertyMatches);
-  sendAnalyticsEvent('property_toggle');
+  track('properties-show-more');
+});
+propertyDetails.addEventListener('toggle', () => {
+  if (propertyDetails.open) track('properties-opened');
+});
+function trackLink(event) {
+  const link = event.target.closest('a[data-track]');
+  if (link) track(link.dataset.track);
+}
+document.addEventListener('click', trackLink);
+document.addEventListener('auxclick', (event) => {
+  if (event.button === 1) trackLink(event); // Middle click opens a new tab.
 });
 
 initTheme();
-loadConfig().then(() => {
-  trackDailyActive();
-  return Promise.all([loadData(), loadProperties()]);
-});
+initTracking();
+loadData();
+loadProperties();

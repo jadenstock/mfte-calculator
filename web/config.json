@@ -1,4 +1,0 @@
-{
-  "feedbackApiUrl": "https://6edgbvr006.execute-api.us-east-1.amazonaws.com/feedback",
-  "analyticsApiUrl": "https://6edgbvr006.execute-api.us-east-1.amazonaws.com/analytics"
-}

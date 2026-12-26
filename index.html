@@ -4,17 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MFTE / AMI Eligibility Explorer</title>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KXLCBD0WYM"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-KXLCBD0WYM");
-    </script>
-    <link rel="stylesheet" href="/web/styles.css" />
+    <link rel="canonical" href="https://mftecalculator.com/" />
+    <link rel="stylesheet" href="web/styles.css" />
   </head>
   <body>
     <main class="page">
@@ -181,13 +172,17 @@
           <form id="feedbackForm">
             <label for="feedbackText">Your feedback</label>
             <textarea id="feedbackText" maxlength="2000" placeholder="What should we improve?"></textarea>
+            <label for="feedbackEmail">Your email (optional, only if you want a reply)</label>
+            <input id="feedbackEmail" type="email" autocomplete="email" maxlength="200" />
+            <input id="feedbackBotcheck" class="visually-hidden" type="checkbox" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <button id="feedbackSubmit" type="submit">Send Feedback</button>
-            <p id="feedbackStatus"></p>
+            <p id="feedbackStatus" role="status"></p>
           </form>
         </div>
       </section>
     </main>
 
-    <script src="/web/app.js"></script>
+    <script src="web/config.js"></script>
+    <script src="web/app.js"></script>
   </body>
 </html>

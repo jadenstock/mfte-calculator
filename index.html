@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MFTE / AMI Eligibility Explorer</title>
     <link rel="canonical" href="https://mftecalculator.com/" />
-    <link rel="stylesheet" href="web/styles.css?v=7" />
+    <link rel="stylesheet" href="web/styles.css?v=8" />
   </head>
   <body>
     <main class="page">
@@ -189,6 +189,16 @@
     <dialog id="messageDialog" aria-labelledby="messageTitle">
       <h2 id="messageTitle">Ask about a unit</h2>
       <p class="meta" id="messageHint"></p>
+      <div class="property-filter">
+        <label for="messageBaths">Bathrooms</label>
+        <select id="messageBaths">
+          <option value="">Any</option>
+          <option>1</option>
+          <option>1.5</option>
+          <option>2</option>
+          <option>3</option>
+        </select>
+      </div>
       <label for="messageText">Your message (edit anything you like)</label>
       <textarea id="messageText" rows="12"></textarea>
       <div class="message-actions">
@@ -200,7 +210,7 @@
       <p class="meta" id="messageStatus" role="status"></p>
     </dialog>
 
-    <script src="web/config.js?v=7"></script>
-    <script src="web/app.js?v=7"></script>
+    <script src="web/config.js?v=8"></script>
+    <script src="web/app.js?v=8"></script>
   </body>
 </html>

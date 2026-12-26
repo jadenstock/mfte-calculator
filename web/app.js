@@ -39,6 +39,12 @@ const PROGRAM_URLS = {
   HASCO: 'https://hasco.org/applicants/info-on-eligibility/',
   'HUD AMI Baseline': 'https://www.huduser.gov/portal/datasets/il.html',
 };
+// Where each area's income limits are published, for citing in draft messages. Check these when limits.json is updated.
+const AMI_SOURCES = {
+  Seattle: ['the Seattle Office of Housing', 'https://www.seattle.gov/housing/property-managers/income-and-rent-limits'],
+  'East King County (ARCH)': ['ARCH', 'https://www.archhousing.org/s/ARCHRentLimitsRedesigned5-22-26-ktcr.pdf'],
+  'Pierce County': ['HUD', 'https://www.huduser.gov/portal/datasets/mtsp.html'],
+};
 const siteConfig = window.SITE_CONFIG || {};
 const pendingEvents = [];
 let trackingReady = false;
@@ -784,6 +790,7 @@ new IntersectionObserver(([entry]) => {
 const messageDialog = document.getElementById('messageDialog');
 const messageText = document.getElementById('messageText');
 const messageStatus = document.getElementById('messageStatus');
+const messageBaths = document.getElementById('messageBaths');
 let messageRow = null;
 
 // Best place to paste a message: the site's contact page, then the site, then a search.
@@ -799,10 +806,15 @@ function draftMessage(row) {
   const { household, income, bedrooms } = getInput();
   const place = row.property_name || row.address;
   const region = currentEligibility.get(resolveEligibilityRegion(row.region, row.county, currentEligibility));
-  const ami = region && region.regionAmiPct ? `, which is around ${Math.round(region.regionAmiPct)}% of the area median income` : '';
+  const [source, link] = (region && AMI_SOURCES[region.region]) || [];
+  const year = region && limits.find((limit) => limit.region === region.region)?.effective_date?.slice(0, 4);
+  const cited = source ? `, based on the ${year} income limits from ${source} (${link})` : '';
+  const ami = region && region.regionAmiPct ? ` That's around ${region.regionAmiPct}% of the area median income${cited}.` : '';
+  const baths = messageBaths.value ? `, ${messageBaths.value}-bath` : '';
+  const home = bedrooms ? `a ${bedrooms}-bedroom${baths}` : `a studio${baths}`;
   return `Hi,
 
-I found ${place} on mftecalculator.com. I'm looking for ${bedrooms ? `a ${bedrooms}-bedroom` : 'a studio'} income-restricted apartment there. My household is ${household} ${household === 1 ? 'person' : 'people'} with a yearly income of about ${money(income)}${ami}.
+I found ${place} on mftecalculator.com. I'm looking for ${home} income-restricted apartment there. My household is ${household} ${household === 1 ? 'person' : 'people'} with a yearly income of about ${money(income)}.${ami}
 
 Do you have any units I might qualify for, either now or coming up soon? If so, could you tell me the rent, the income limit and how to apply?
 
@@ -851,6 +863,11 @@ document.getElementById('messageCopy').addEventListener('click', async () => {
     messageText.select();
     messageStatus.textContent = 'Select the text and copy it.';
   }
+});
+// Swap only the apartment description, so edits elsewhere in the message are kept.
+messageBaths.addEventListener('change', () => {
+  const baths = messageBaths.value ? `, ${messageBaths.value}-bath` : '';
+  messageText.value = messageText.value.replace(/(\d-bedroom|a studio)(, [\d.]+-bath)?/, (_, home) => home + baths);
 });
 document.getElementById('messageClose').addEventListener('click', () => messageDialog.close());
 

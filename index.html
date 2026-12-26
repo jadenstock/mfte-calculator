@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MFTE / AMI Eligibility Explorer</title>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KXLCBD0WYM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-KXLCBD0WYM");
+    </script>
+    <link rel="stylesheet" href="/web/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <div class="hero-text">
+          <p class="kicker">Greater Seattle AMI / MFTE / LIHTC</p>
+          <h1>Eligibility Explorer</h1>
+          <p class="sub">
+            Enter your household size and income to see how you compare across programs and counties.
+            Rent limits are shown for a chosen bedroom count.
+          </p>
+        </div>
+        <div class="hero-panel">
+          <button id="themeToggle" type="button">Dark Mode</button>
+          <div class="field">
+            <label for="household">Household size</label>
+            <input id="household" type="number" min="1" max="8" value="2" />
+          </div>
+          <div class="field">
+            <label for="income">Annual income (USD)</label>
+            <input id="income" type="number" min="0" step="1000" value="65000" />
+          </div>
+          <div class="field">
+            <label for="bedrooms">Bedrooms (for rent limits)</label>
+            <select id="bedrooms">
+              <option value="0">Studio</option>
+              <option value="1">1 Bedroom</option>
+              <option value="2" selected>2 Bedroom</option>
+              <option value="3">3 Bedroom</option>
+              <option value="4">4 Bedroom</option>
+            </select>
+          </div>
+          <button id="recalc" type="button">Recalculate</button>
+          <p class="meta" id="dataStatus">Loading data…</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Your Regional Snapshot</h2>
+          <p>
+            This is the only high-level view you need: your AMI share in each region, whether you
+            likely qualify, and what monthly rent caps look like for your selected bedroom size.
+          </p>
+        </div>
+        <div class="card">
+          <table id="incomeTable" class="responsive-table">
+            <thead>
+              <tr>
+                <th>Region</th>
+                <th>Your % of AMI</th>
+                <th>Low-Income Eligible</th>
+                <th>Programs You Qualify For</th>
+                <th>Expected Max Rent</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Program Matches</h2>
+          <p>
+            Only programs where your current income and household size appear eligible.
+          </p>
+        </div>
+        <div class="card">
+          <table id="rentTable" class="responsive-table">
+            <thead>
+              <tr>
+                <th>Region</th>
+                <th>Program</th>
+                <th>Your % of AMI</th>
+                <th>Qualifying Band</th>
+                <th>Rent Cap (Selected Bedroom)</th>
+                <th>Link</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Potentially Relevant Properties</h2>
+          <p>
+            Filtered to regions and AMI thresholds where you currently appear eligible.
+          </p>
+          <p class="meta" id="propertyStatus">Loading property data…</p>
+        </div>
+        <div class="card property-card">
+          <details id="propertyDetails">
+            <summary id="propertySummary">Show property matches</summary>
+            <table id="propertyTable" class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th>Property</th>
+                  <th>Program</th>
+                  <th>Affordable Units</th>
+                  <th>Selected Bedroom AMI Cap</th>
+                  <th>Selected Bedroom Rent</th>
+                  <th>Expiration</th>
+                  <th>Contact</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <button id="propertyShowAll" type="button">Show More</button>
+          </details>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Notes</h2>
+        </div>
+        <div class="card notes">
+          <p>
+            This view uses the most recently published limits available for each program. Eligibility rules can vary
+            by property, program, and household composition. Use this as a guide, not a final determination.
+          </p>
+          <ul>
+            <li>Seattle OH tables cover MFTE and other city-regulated programs.</li>
+            <li>HUD Section 8 provides the AMI baseline used by many programs.</li>
+            <li>HUD MTSP provides LIHTC income and rent limits by county/metro.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>AMI Table Freshness</h2>
+          <p>How recent are the published income/rent tables backing each program.</p>
+        </div>
+        <div class="card">
+          <div id="freshnessSummary" class="freshness-summary">Loading…</div>
+          <ul id="freshnessList" class="freshness-list"></ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Was this helpful?</h2>
+        </div>
+        <div class="card helpful-card">
+          <div class="helpful-buttons" id="helpfulButtons">
+            <button type="button" id="helpfulYes" class="helpful-btn" aria-label="Yes, this was helpful">👍 Yes</button>
+            <button type="button" id="helpfulNo" class="helpful-btn" aria-label="No, this was not helpful">👎 No</button>
+          </div>
+          <p class="helpful-status" id="helpfulStatus"></p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Feedback</h2>
+          <p>Tell us what is confusing, missing, or wrong. This helps improve the calculator.</p>
+        </div>
+        <div class="card">
+          <form id="feedbackForm">
+            <label for="feedbackText">Your feedback</label>
+            <textarea id="feedbackText" maxlength="2000" placeholder="What should we improve?"></textarea>
+            <button id="feedbackSubmit" type="submit">Send Feedback</button>
+            <p id="feedbackStatus"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script src="/web/app.js"></script>
+  </body>
+</html>

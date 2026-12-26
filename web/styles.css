@@ -506,3 +506,7 @@ tbody td {
 #propertyTable a[href^='tel:'] {
   white-space: nowrap;
 }
+
+.section-head a {
+  color: var(--accent);
+}

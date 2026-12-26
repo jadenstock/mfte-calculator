@@ -663,6 +663,12 @@ function markHelpfulVoted(vote, justVoted) {
 
 initHelpfulButtons();
 feedbackForm.addEventListener('submit', submitFeedback);
+document.getElementById('suggestProperty')?.addEventListener('click', (event) => {
+  event.preventDefault();
+  if (!feedbackText.value.trim()) feedbackText.value = 'Building name:\nAddress or website:\nWhat to add or fix: ';
+  feedbackForm.scrollIntoView({ block: 'center' });
+  feedbackText.focus({ preventScroll: true });
+});
 propertyArea.addEventListener('change', () => {
   showAllProperties = false;
   renderPropertyMatches(currentPropertyMatches);

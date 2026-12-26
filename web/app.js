@@ -299,7 +299,7 @@ function renderProgramMatches(rows) {
       : 'N/A';
     const safeProgramUrl = normalizeHttpUrl(row.programUrl);
     const linkHtml = safeProgramUrl
-      ? `<a data-track="${escapeHtml(`program-link: ${row.programLabel}`)}" href="${escapeHtml(safeProgramUrl)}" target="_blank" rel="noopener noreferrer">Open</a>`
+      ? `<a href="${escapeHtml(safeProgramUrl)}" target="_blank" rel="noopener noreferrer">Open</a>`
       : 'N/A';
     tr.innerHTML = `
       <td data-label="Region">${escapeHtml(row.region)}</td>
@@ -387,15 +387,15 @@ function renderPropertyMatches(rows) {
     const contactParts = [];
     const safeWebsite = normalizeHttpUrl(row.website);
     if (safeWebsite) {
-      contactParts.push(`<a data-track="${escapeHtml(`property-website: ${row.property_name || 'unknown'}`)}" href="${escapeHtml(safeWebsite)}" target="_blank" rel="noopener noreferrer">Website</a>`);
+      contactParts.push(`<a data-track="property-contact" href="${escapeHtml(safeWebsite)}" target="_blank" rel="noopener noreferrer">Website</a>`);
     }
     const safePhoneTel = normalizePhoneForTel(row.phone);
     if (safePhoneTel) {
-      contactParts.push(`<a data-track="${escapeHtml(`property-phone: ${row.property_name || 'unknown'}`)}" href="tel:${encodeURIComponent(safePhoneTel)}">${escapeHtml(row.phone)}</a>`);
+      contactParts.push(`<a data-track="property-contact" href="tel:${encodeURIComponent(safePhoneTel)}">${escapeHtml(row.phone)}</a>`);
     }
     const safeSourceUrl = normalizeHttpUrl(row.source_item_url);
     if (!contactParts.length && safeSourceUrl) {
-      contactParts.push(`<a data-track="${escapeHtml(`property-source: ${row.property_name || 'unknown'}`)}" href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>`);
+      contactParts.push(`<a href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>`);
     }
     const propertyCellHtml = `${escapeHtml(row.property_name || 'N/A')}${
       row.address ? `<br><span class="meta">${escapeHtml(row.address)}</span>` : ''
@@ -644,7 +644,6 @@ feedbackForm.addEventListener('submit', submitFeedback);
 propertyShowAllBtn.addEventListener('click', () => {
   showAllProperties = !showAllProperties;
   renderPropertyMatches(currentPropertyMatches);
-  track('properties-show-more');
 });
 propertyDetails.addEventListener('toggle', () => {
   if (propertyDetails.open) track('properties-opened');

@@ -30,6 +30,8 @@ const HELPFUL_VOTE_KEY = 'mfte_helpful_vote';
 let limits = [];
 let properties = [];
 let currentPropertyMatches = [];
+let currentEligibility = new Map();
+let websiteUses = new Map(); // How many buildings share each link. A widely shared one is the owner's general page.
 let showAllProperties = false;
 const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
 const PROGRAM_URLS = {
@@ -393,12 +395,16 @@ function renderPropertyMatches(matches) {
     const contactParts = [];
     const safeWebsite = normalizeHttpUrl(row.website);
     if (safeWebsite) {
-      contactParts.push(`<a data-track="property-contact" href="${escapeHtml(withSource(safeWebsite))}" target="_blank" rel="noopener">Website</a>`);
+      contactParts.push(`<a data-track="property-contact" href="${escapeHtml(withSource(safeWebsite))}" target="_blank" rel="noopener">${websiteUses.get(row.website) > 3 ? "Owner's site" : 'Website'}</a>`);
+    } else {
+      const query = [row.property_name, row.address, `${row.county} County WA apartments`].filter(Boolean).join(' ');
+      contactParts.push(`<a data-track="property-contact" href="https://www.google.com/search?q=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer">Look up</a>`);
     }
     const safePhoneTel = normalizePhoneForTel(row.phone);
     if (safePhoneTel) {
       contactParts.push(`<a data-track="property-contact" href="tel:${encodeURIComponent(safePhoneTel)}">${escapeHtml(row.phone)}</a>`);
     }
+    contactParts.push(`<button type="button" class="link-button" data-message="${properties.indexOf(row)}">Draft a message</button>`);
     const propertyCellHtml = `${escapeHtml(row.property_name || 'N/A')}${
       row.address ? `<br><span class="meta">${escapeHtml(row.address)}</span>` : ''
     }`;
@@ -419,6 +425,7 @@ function recalc() {
   const { regionSummaries, programMatches, eligibilityByRegion } = buildMatches();
   const propertyMatches = buildPropertyMatches(eligibilityByRegion);
   currentPropertyMatches = propertyMatches;
+  currentEligibility = eligibilityByRegion;
   renderAreaOptions();
   renderRegionSummary(regionSummaries);
   renderProgramMatches(programMatches);
@@ -613,6 +620,8 @@ async function loadProperties() {
       ami_percent: toNumber(row.ami_percent),
       affordable_units: toNumber(row.affordable_units),
     }));
+    websiteUses = new Map();
+    properties.forEach((row) => websiteUses.set(row.website, (websiteUses.get(row.website) || 0) + 1));
     propertyStatus.textContent = `Loaded ${properties.length} property rows.`;
     recalc();
   } catch (err) {
@@ -688,6 +697,57 @@ propertyShowAllBtn.addEventListener('click', () => {
 propertyDetails.addEventListener('toggle', () => {
   if (propertyDetails.open) track('properties-opened');
 });
+
+const messageDialog = document.getElementById('messageDialog');
+const messageText = document.getElementById('messageText');
+const messageStatus = document.getElementById('messageStatus');
+let messageRow = null;
+
+function draftMessage(row) {
+  const { household, income, bedrooms } = getInput();
+  const place = row.property_name || row.address;
+  const region = currentEligibility.get(resolveEligibilityRegion(row.region, row.county, currentEligibility));
+  const ami = region && region.regionAmiPct ? `, which is around ${Math.round(region.regionAmiPct)}% of the area median income` : '';
+  return `Hi,
+
+I found ${place} on mftecalculator.com, a free tool for finding income-restricted apartments. I'm looking for ${bedrooms ? `a ${bedrooms}-bedroom` : 'a studio'} income-restricted apartment there. My household is ${household} ${household === 1 ? 'person' : 'people'} with a yearly income of about ${money(income)}${ami}.
+
+Do you have any units I might qualify for, either now or coming up soon? If so, could you tell me the rent, the income limit and how to apply? If there's a waitlist, please let me know how to join it.
+
+Thank you,
+`;
+}
+
+// The draft stays in the visitor's browser. Only the fact that someone used it is counted, never the text.
+propertyTableBody.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-message]');
+  if (!button) return;
+  messageRow = properties[Number(button.dataset.message)];
+  document.getElementById('messageTitle').textContent = `Message ${messageRow.property_name || messageRow.address}`;
+  document.getElementById('messageHint').textContent = messageRow.email
+    ? 'Your email app will open with their address filled in. Nothing is sent until you send it.'
+    : "We don't have an email address for this building. Copy the text into the contact form on its website, or open it in email and add an address yourself.";
+  messageText.value = draftMessage(messageRow);
+  messageStatus.textContent = '';
+  messageDialog.showModal();
+});
+document.getElementById('messageEmail').addEventListener('click', () => {
+  const subject = `Income-restricted units at ${messageRow.property_name || messageRow.address}`;
+  track('message-drafted');
+  window.location.href = `mailto:${messageRow.email || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(messageText.value.replace(/\n/g, '\r\n'))}`;
+});
+document.getElementById('messageCopy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(messageText.value);
+    messageStatus.textContent = 'Copied.';
+    track('message-drafted');
+  } catch {
+    messageText.select();
+    messageStatus.textContent = 'Select the text and copy it.';
+  }
+});
+document.getElementById('messageClose').addEventListener('click', () => messageDialog.close());
+
 function trackLink(event) {
   const link = event.target.closest('a[data-track]');
   if (link) track(link.dataset.track);

@@ -12,6 +12,7 @@ import json
 import re
 import socket
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -28,6 +29,7 @@ PIERCE = "https://services2.arcgis.com/1UvBaQ5y1ubjUPmd/arcgis/rest/services/Pie
 ARCH_PAGE = "https://www.archhousing.org/affordable-apartment-list"
 MANUAL = Path(__file__).resolve().parent / "manual_properties.json"  # lists that can't be downloaded by script
 PHONE = re.compile(r"\(?(\d{3})\)?[-. /]*(\d{3})[-. ]*(\d{4})(?!\d)")
+BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36"
 YEAR = dt.date.today().year
 
 
@@ -62,8 +64,8 @@ def phone(value):
 
 
 def website(value):
-    value = text(value)
-    if not value or " " in value:
+    value = re.split(r"\s|%20", text(value) or "")[0]  # Some lists run an email into the link.
+    if not value:
         return None
     if not value.startswith("http"):
         value = "https://" + value
@@ -83,7 +85,7 @@ def percents(value):
 
 
 def row(**kw):
-    base = dict(region=None, county=None, program=None, property_name=None, address=None, website=None, phone=None,
+    base = dict(region=None, county=None, program=None, property_name=None, address=None, website=None, phone=None, email=None,
                 affordable_units=None, ami_percent=None, ami_label=None, bedrooms=None, ami_by_bedroom=None,
                 expiration_year=None)
     base.update(kw)
@@ -161,6 +163,7 @@ def arch():
             region="East King County (ARCH)", county="King", program="ARCH Rental Program", property_name=r["name"],
             address=f"{address}, {r['city']}" if address else r["city"], website=website(r["url"]),
             phone=next((p for p in map(phone, r["contact"][1 if address else 0:]) if p), None),
+            email=next((m for m in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", " ".join(r["contact"])) if "staging" not in m), None),
             ami_percent=r["ami"][-1] if r["ami"] else None, ami_label=", ".join(f"{a}%" for a in r["ami"]) or None,
             bedrooms=sorted(beds) or None))
     return rows, date
@@ -194,7 +197,10 @@ def tacoma():
 
 
 def drop_dead_websites(rows):
-    """Remove links whose domain no longer exists. The phone number stays."""
+    """Remove links that lead nowhere useful: dead domains, missing pages, or a company's general listings page.
+
+    Sites that block scripts or time out are kept, because they usually work in a browser. The phone number stays.
+    """
     def exists(host):
         for _ in range(2):
             try:
@@ -203,13 +209,27 @@ def drop_dead_websites(rows):
                 pass
         return False
 
+    def broken(url):
+        req = urllib.request.Request(url, headers={"User-Agent": BROWSER, "Accept": "text/html,*/*"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as res:
+                return res.geturl() != url and bool(re.search(r"/(homes-for-rent|vacancies)/?$", res.geturl()))
+        except urllib.error.HTTPError as err:
+            return err.code in (404, 410)
+        except Exception:
+            return False
+
     hosts = sorted({urllib.parse.urlparse(r["website"]).hostname for r in rows if r["website"]})
-    with ThreadPoolExecutor(20) as pool:
+    with ThreadPoolExecutor(40) as pool:
         dead = {h for h, ok in zip(hosts, pool.map(exists, hosts)) if not ok}
-    if len(dead) > 0.1 * len(hosts):
-        sys.exit("Too many websites look dead. Check your internet connection.")
+        if len(dead) > 0.1 * len(hosts):
+            sys.exit("Too many websites look dead. Check your internet connection.")
+        urls = sorted({r["website"] for r in rows if r["website"]})
+        bad = {u for u, b in zip(urls, pool.map(broken, urls)) if b}
+    if len(bad) > 0.1 * len(urls):
+        sys.exit(f"{len(bad)} links look broken, which is too many to be real. Check before publishing.")
     for r in rows:
-        if r["website"] and urllib.parse.urlparse(r["website"]).hostname in dead:
+        if r["website"] and (r["website"] in bad or urllib.parse.urlparse(r["website"]).hostname in dead):
             print(f"Dropped dead link: {r['property_name']} {r['website']}")
             r["website"] = None
 

@@ -54,9 +54,10 @@ def build(start, end, ncols, program, ami=None):
         bands = [ami] if ami else [b for b, n in zip((50, 60, 70, 80), nums) if n]
         address = re.split(r",? *\d{3}-\d{3}-\d{4}| \S+@", " " + rest)[0].strip(" ,") or name
         phone = PHONE.search(rest)
+        email = re.search(r"\S+@\S+\.\w+", rest)
         yield dict(region="Shoreline", county="King",
                    program="Shoreline MFTE" if label[0].endswith("*") else program,
-                   property_name=name, address=address, phone=phone[0] if phone else None,
+                   property_name=name, address=address, phone=phone[0] if phone else None, email=email[0] if email else None,
                    affordable_units=sum(units) if ami else sum(nums[:4]),
                    ami_percent=bands[-1], ami_label=("Up to 80%" if ami else ", ".join(f"{b}%" for b in bands)),
                    bedrooms=[i for i, n in enumerate(units) if n] or None)

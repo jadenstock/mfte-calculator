@@ -12,4 +12,4 @@ Static site for mftecalculator.com: `index.html` plus `web/`. No build step. Hos
 - Keep the page title, canonical URL and content stable: most visitors come from Google.
 - Never send the income or household size people enter to tracking or feedback.
 
-Events: `calculator-used`, `properties-opened`, `property-contact` (website or phone click), `helpful-yes`, `helpful-no`, `feedback-sent`. Kept short on purpose.
+Events: `calculator-used`, `properties-opened`, `property-contact` (website or phone click), `message-drafted` (email opened or text copied), `helpful-yes`, `helpful-no`, `feedback-sent`. Kept short on purpose.

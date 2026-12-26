@@ -510,3 +510,64 @@ tbody td {
 .section-head a {
   color: var(--accent);
 }
+
+.link-button {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#messageDialog {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+#messageDialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+#messageDialog h2 {
+  margin-top: 0;
+}
+
+#messageHint {
+  margin-bottom: 14px;
+}
+
+#messageDialog textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.message-actions button {
+  width: auto;
+  flex: 1 1 140px;
+}

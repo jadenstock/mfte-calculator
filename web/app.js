@@ -802,9 +802,9 @@ function draftMessage(row) {
   const ami = region && region.regionAmiPct ? `, which is around ${Math.round(region.regionAmiPct)}% of the area median income` : '';
   return `Hi,
 
-I found ${place} on mftecalculator.com, a free tool for finding income-restricted apartments. I'm looking for ${bedrooms ? `a ${bedrooms}-bedroom` : 'a studio'} income-restricted apartment there. My household is ${household} ${household === 1 ? 'person' : 'people'} with a yearly income of about ${money(income)}${ami}.
+I found ${place} on mftecalculator.com. I'm looking for ${bedrooms ? `a ${bedrooms}-bedroom` : 'a studio'} income-restricted apartment there. My household is ${household} ${household === 1 ? 'person' : 'people'} with a yearly income of about ${money(income)}${ami}.
 
-Do you have any units I might qualify for, either now or coming up soon? If so, could you tell me the rent, the income limit and how to apply? If there's a waitlist, please let me know how to join it.
+Do you have any units I might qualify for, either now or coming up soon? If so, could you tell me the rent, the income limit and how to apply?
 
 Thank you,
 `;

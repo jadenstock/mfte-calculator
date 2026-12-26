@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MFTE / AMI Eligibility Explorer</title>
     <link rel="canonical" href="https://mftecalculator.com/" />
-    <link rel="stylesheet" href="web/styles.css" />
+    <link rel="stylesheet" href="web/styles.css?v=2" />
   </head>
   <body>
     <main class="page">
@@ -69,6 +69,64 @@
 
       <section class="section">
         <div class="section-head">
+          <h2>Properties You May Qualify For</h2>
+          <p>
+            Filtered to buildings whose income limit and unit sizes fit what you entered. Being listed doesn't mean a
+            unit is open, so use <strong>Draft a message</strong> to ask the building.
+          </p>
+          <p class="meta" id="propertyStatus">Loading property data…</p>
+          <p class="meta">
+            Know a building that's missing or wrong? <a href="#feedbackForm" id="suggestProperty">Tell us about it</a>.
+          </p>
+        </div>
+        <div class="card property-card">
+            <div class="property-filter">
+              <label for="propertyArea">Area</label>
+              <select id="propertyArea"></select>
+            </div>
+            <table id="propertyTable" class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th>Property</th>
+                  <th>Program</th>
+                  <th>Affordable Units</th>
+                  <th>Income Limit (% of AMI)</th>
+                  <th>Affordable Until</th>
+                  <th>Contact</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <button id="propertyShowAll" type="button">Show More</button>
+        </div>
+      </section>
+
+      <section class="section" id="feedback">
+        <div class="section-head">
+          <h2>Was This Helpful?</h2>
+          <p>Vote, or tell us what is confusing, missing, or wrong. We read every message.</p>
+        </div>
+        <div class="card feedback-card">
+          <div class="helpful-buttons" id="helpfulButtons">
+            <button type="button" id="helpfulYes" class="helpful-btn" aria-label="Yes, this was helpful">👍 Yes</button>
+            <button type="button" id="helpfulNo" class="helpful-btn" aria-label="No, this was not helpful">👎 No</button>
+          </div>
+          <p class="helpful-status" id="helpfulStatus"></p>
+          <form id="feedbackForm">
+            <label for="feedbackText">Your feedback</label>
+            <textarea id="feedbackText" maxlength="2000" placeholder="What should we improve?"></textarea>
+            <label for="feedbackEmail">Your email (optional, only if you want a reply)</label>
+            <input id="feedbackEmail" type="email" autocomplete="email" maxlength="200" />
+            <input id="feedbackBotcheck" class="visually-hidden" type="checkbox" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button id="feedbackSubmit" type="submit">Send Feedback</button>
+            <p id="feedbackStatus" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
           <h2>Program Matches</h2>
           <p>
             Only programs where your current income and household size appear eligible.
@@ -93,40 +151,16 @@
 
       <section class="section">
         <div class="section-head">
-          <h2>Potentially Relevant Properties</h2>
-          <p>
-            Filtered to buildings whose income limit and unit sizes fit what you entered. Being listed doesn't mean a
-            unit is open, so contact the building to check.
-          </p>
-          <p class="meta" id="propertyStatus">Loading property data…</p>
-          <p class="meta" id="propertyDates"></p>
-          <p class="meta">
-            Know a building that's missing or wrong? <a href="#feedbackForm" id="suggestProperty">Tell us about it</a>.
-          </p>
+          <h2>How Current Is This Data?</h2>
+          <p>Income limits come out once a year, usually in May. Property lists change more often.</p>
         </div>
-        <div class="card property-card">
-          <details id="propertyDetails">
-            <summary id="propertySummary">Show property matches</summary>
-            <div class="property-filter">
-              <label for="propertyArea">Area</label>
-              <select id="propertyArea"></select>
-            </div>
-            <table id="propertyTable" class="responsive-table">
-              <thead>
-                <tr>
-                  <th>Region</th>
-                  <th>Property</th>
-                  <th>Program</th>
-                  <th>Affordable Units</th>
-                  <th>Income Limit (% of AMI)</th>
-                  <th>Affordable Until</th>
-                  <th>Contact</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-            <button id="propertyShowAll" type="button">Show More</button>
-          </details>
+        <div class="card">
+          <h3 class="freshness-heading">Income and rent limits</h3>
+          <div id="freshnessSummary" class="freshness-summary">Loading…</div>
+          <ul id="freshnessList" class="freshness-list"></ul>
+          <h3 class="freshness-heading">Property lists</h3>
+          <p class="meta" id="propertyDates"></p>
+          <ul id="propertyFreshnessList" class="freshness-list"></ul>
         </div>
       </section>
 
@@ -146,52 +180,9 @@
           </ul>
         </div>
       </section>
-
-      <section class="section">
-        <div class="section-head">
-          <h2>How Current Is This Data?</h2>
-          <p>Income limits come out once a year, usually in May. Property lists change more often.</p>
-        </div>
-        <div class="card">
-          <h3 class="freshness-heading">Income and rent limits</h3>
-          <div id="freshnessSummary" class="freshness-summary">Loading…</div>
-          <ul id="freshnessList" class="freshness-list"></ul>
-          <h3 class="freshness-heading">Property lists</h3>
-          <ul id="propertyFreshnessList" class="freshness-list"></ul>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <h2>Was this helpful?</h2>
-        </div>
-        <div class="card helpful-card">
-          <div class="helpful-buttons" id="helpfulButtons">
-            <button type="button" id="helpfulYes" class="helpful-btn" aria-label="Yes, this was helpful">👍 Yes</button>
-            <button type="button" id="helpfulNo" class="helpful-btn" aria-label="No, this was not helpful">👎 No</button>
-          </div>
-          <p class="helpful-status" id="helpfulStatus"></p>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <h2>Feedback</h2>
-          <p>Tell us what is confusing, missing, or wrong. This helps improve the calculator.</p>
-        </div>
-        <div class="card">
-          <form id="feedbackForm">
-            <label for="feedbackText">Your feedback</label>
-            <textarea id="feedbackText" maxlength="2000" placeholder="What should we improve?"></textarea>
-            <label for="feedbackEmail">Your email (optional, only if you want a reply)</label>
-            <input id="feedbackEmail" type="email" autocomplete="email" maxlength="200" />
-            <input id="feedbackBotcheck" class="visually-hidden" type="checkbox" tabindex="-1" autocomplete="off" aria-hidden="true" />
-            <button id="feedbackSubmit" type="submit">Send Feedback</button>
-            <p id="feedbackStatus" role="status"></p>
-          </form>
-        </div>
-      </section>
     </main>
+
+    <a class="feedback-tab" href="#feedback" id="feedbackTab">Feedback</a>
 
     <dialog id="messageDialog" aria-labelledby="messageTitle">
       <h2 id="messageTitle">Ask about a unit</h2>
@@ -206,7 +197,7 @@
       <p class="meta" id="messageStatus" role="status"></p>
     </dialog>
 
-    <script src="web/config.js"></script>
-    <script src="web/app.js"></script>
+    <script src="web/config.js?v=2"></script>
+    <script src="web/app.js?v=2"></script>
   </body>
 </html>

@@ -11,8 +11,6 @@ const propertyStatus = document.getElementById('propertyStatus');
 const propertyDates = document.getElementById('propertyDates');
 const propertyArea = document.getElementById('propertyArea');
 const propertyFreshnessList = document.getElementById('propertyFreshnessList');
-const propertyDetails = document.getElementById('propertyDetails');
-const propertySummary = document.getElementById('propertySummary');
 const propertyShowAllBtn = document.getElementById('propertyShowAll');
 const feedbackForm = document.getElementById('feedbackForm');
 const feedbackText = document.getElementById('feedbackText');
@@ -379,14 +377,12 @@ function renderPropertyMatches(matches) {
     propertyTableBody.innerHTML =
       '<tr class="empty-row"><td colspan="7">No property matches yet for this input and current property dataset.</td></tr>';
     propertyStatus.textContent = 'No current property matches.';
-    propertySummary.textContent = 'Show property matches (0)';
     propertyShowAllBtn.style.display = 'none';
     return;
   }
-  const visibleRows = showAllProperties ? rows : rows.slice(0, 12);
+  const visibleRows = showAllProperties ? rows : rows.slice(0, 8);
   propertyStatus.textContent = `${rows.length} potentially relevant properties found. Showing ${visibleRows.length}.`;
-  propertySummary.textContent = `Show property matches (${rows.length})`;
-  propertyShowAllBtn.style.display = rows.length > 12 ? 'inline-block' : 'none';
+  propertyShowAllBtn.style.display = rows.length > 8 ? 'inline-block' : 'none';
   propertyShowAllBtn.textContent = showAllProperties ? 'Show Fewer' : `Show More (${rows.length - visibleRows.length} more)`;
   const { bedrooms } = getInput();
 
@@ -590,7 +586,7 @@ async function loadData() {
 
 function renderPropertySources(sources) {
   const oldest = sources.map((s) => s.checked).sort()[0];
-  propertyDates.textContent = `Property lists last checked ${formatDate(oldest)}. The date for each list is further down this page.`;
+  propertyDates.textContent = `Property lists last checked ${formatDate(oldest)}.`;
   propertyFreshnessList.innerHTML = sources
     .map((s) => {
       const t = freshnessTier(s.updated);
@@ -687,16 +683,19 @@ document.getElementById('suggestProperty')?.addEventListener('click', (event) =>
   feedbackText.focus({ preventScroll: true });
 });
 propertyArea.addEventListener('change', () => {
+  track('properties-browsed');
   showAllProperties = false;
   renderPropertyMatches(currentPropertyMatches);
 });
 propertyShowAllBtn.addEventListener('click', () => {
   showAllProperties = !showAllProperties;
+  track('properties-browsed');
   renderPropertyMatches(currentPropertyMatches);
 });
-propertyDetails.addEventListener('toggle', () => {
-  if (propertyDetails.open) track('properties-opened');
-});
+// The floating link is only useful while the form is off screen.
+new IntersectionObserver(([entry]) => {
+  document.getElementById('feedbackTab').classList.toggle('is-hidden', entry.isIntersecting);
+}).observe(document.getElementById('feedback'));
 
 const messageDialog = document.getElementById('messageDialog');
 const messageText = document.getElementById('messageText');

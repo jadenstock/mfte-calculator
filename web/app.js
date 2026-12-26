@@ -362,6 +362,14 @@ function renderAreaOptions() {
   propertyArea.value = counts.has(selected) ? selected : '';
 }
 
+// Lets a building's own analytics show that we sent the visitor. Agencies and nonprofits (.gov, .org) are left alone.
+function withSource(link) {
+  const url = new URL(link);
+  if (/\.(gov|org)$/.test(url.hostname) || url.searchParams.has('utm_source')) return link;
+  url.searchParams.set('utm_source', 'mftecalculator');
+  return url.href;
+}
+
 function renderPropertyMatches(matches) {
   const rows = propertyArea.value ? matches.filter((row) => row.region === propertyArea.value) : matches;
   propertyTableBody.innerHTML = '';
@@ -385,7 +393,7 @@ function renderPropertyMatches(matches) {
     const contactParts = [];
     const safeWebsite = normalizeHttpUrl(row.website);
     if (safeWebsite) {
-      contactParts.push(`<a data-track="property-contact" href="${escapeHtml(safeWebsite)}" target="_blank" rel="noopener noreferrer">Website</a>`);
+      contactParts.push(`<a data-track="property-contact" href="${escapeHtml(withSource(safeWebsite))}" target="_blank" rel="noopener">Website</a>`);
     }
     const safePhoneTel = normalizePhoneForTel(row.phone);
     if (safePhoneTel) {

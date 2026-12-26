@@ -95,13 +95,19 @@
         <div class="section-head">
           <h2>Potentially Relevant Properties</h2>
           <p>
-            Filtered to regions and AMI thresholds where you currently appear eligible.
+            Filtered to buildings whose income limit and unit sizes fit what you entered. Being listed doesn't mean a
+            unit is open, so contact the building to check.
           </p>
           <p class="meta" id="propertyStatus">Loading property data…</p>
+          <p class="meta" id="propertyDates"></p>
         </div>
         <div class="card property-card">
           <details id="propertyDetails">
             <summary id="propertySummary">Show property matches</summary>
+            <div class="property-filter">
+              <label for="propertyArea">Area</label>
+              <select id="propertyArea"></select>
+            </div>
             <table id="propertyTable" class="responsive-table">
               <thead>
                 <tr>
@@ -109,9 +115,8 @@
                   <th>Property</th>
                   <th>Program</th>
                   <th>Affordable Units</th>
-                  <th>Selected Bedroom AMI Cap</th>
-                  <th>Selected Bedroom Rent</th>
-                  <th>Expiration</th>
+                  <th>Income Limit (% of AMI)</th>
+                  <th>Affordable Until</th>
                   <th>Contact</th>
                 </tr>
               </thead>
@@ -141,12 +146,15 @@
 
       <section class="section">
         <div class="section-head">
-          <h2>AMI Table Freshness</h2>
-          <p>How recent are the published income/rent tables backing each program.</p>
+          <h2>How Current Is This Data?</h2>
+          <p>Income limits come out once a year, usually in May. Property lists change more often.</p>
         </div>
         <div class="card">
+          <h3 class="freshness-heading">Income and rent limits</h3>
           <div id="freshnessSummary" class="freshness-summary">Loading…</div>
           <ul id="freshnessList" class="freshness-list"></ul>
+          <h3 class="freshness-heading">Property lists</h3>
+          <ul id="propertyFreshnessList" class="freshness-list"></ul>
         </div>
       </section>
 

@@ -473,3 +473,36 @@ tbody td {
   font-size: 0.9rem;
   min-height: 1.1em;
 }
+
+.property-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.property-filter label {
+  margin: 0;
+}
+
+.property-filter select {
+  width: auto;
+  max-width: 100%;
+}
+
+.freshness-heading {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.freshness-list + .freshness-heading {
+  margin-top: 22px;
+}
+
+.card a {
+  color: var(--accent);
+}
+
+#propertyTable a[href^='tel:'] {
+  white-space: nowrap;
+}

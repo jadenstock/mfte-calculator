@@ -1,0 +1,42 @@
+[
+  {
+    "id": "seattle",
+    "name": "Seattle affordable rentals",
+    "url": "https://www.seattle.gov/housing/renters/find-housing",
+    "updated": "2026-10-19",
+    "checked": "2026-12-25",
+    "count": 530
+  },
+  {
+    "id": "arch",
+    "name": "East King County (ARCH) apartment list",
+    "url": "https://www.archhousing.org/affordable-apartment-list",
+    "updated": "2026-11-05",
+    "checked": "2026-12-25",
+    "count": 173
+  },
+  {
+    "id": "tacoma",
+    "name": "Tacoma MFTE projects",
+    "url": "https://www.arcgis.com/home/item.html?id=9ca18e2a629947a395ab67d2a6f6a5de",
+    "updated": "2026-12-25",
+    "checked": "2026-12-25",
+    "count": 74
+  },
+  {
+    "id": "pierce",
+    "name": "Pierce County affordable housing",
+    "url": "https://services2.arcgis.com/1UvBaQ5y1ubjUPmd/arcgis/rest/services/Pierce_County_Affordable_Housing_(View)/FeatureServer",
+    "updated": "2026-09-29",
+    "checked": "2026-12-25",
+    "count": 128
+  },
+  {
+    "id": "shoreline",
+    "name": "Shoreline affordable housing brochure",
+    "url": "https://www.shorelinewa.gov/business/property-tax-exemption-pte-program",
+    "updated": "2026-02-11",
+    "checked": "2026-12-25",
+    "count": 40
+  }
+]

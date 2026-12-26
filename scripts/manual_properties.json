@@ -1,0 +1,631 @@
+[
+ {
+  "id": "shoreline",
+  "name": "Shoreline affordable housing brochure",
+  "url": "https://www.shorelinewa.gov/business/property-tax-exemption-pte-program",
+  "updated": "2026-02-11",
+  "checked": "2026-12-25",
+  "rows": [
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "King County Housing Authority",
+    "property_name": "Ballinger Homes",
+    "address": "2200 NE 201st Pl",
+    "phone": "206-574-1243",
+    "affordable_units": 140,
+    "ami_percent": 80,
+    "ami_label": "Up to 80%",
+    "bedrooms": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "King County Housing Authority (seniors, people with disabilities)",
+    "property_name": "Briarwood",
+    "address": "18026 Midvale Ave N",
+    "phone": "206-574-1253",
+    "affordable_units": 70,
+    "ami_percent": 80,
+    "ami_label": "Up to 80%",
+    "bedrooms": [
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "King County Housing Authority (seniors, people with disabilities)",
+    "property_name": "Echo Cove",
+    "address": "19428 Aurora Ave N",
+    "phone": "206-574-1253",
+    "affordable_units": 4,
+    "ami_percent": 80,
+    "ami_label": "Up to 80%",
+    "bedrooms": [
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "King County Housing Authority (seniors, people with disabilities)",
+    "property_name": "Lake House",
+    "address": "1313 N 200th St",
+    "phone": "206-574-1253",
+    "affordable_units": 69,
+    "ami_percent": 80,
+    "ami_label": "Up to 80%",
+    "bedrooms": [
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "King County Housing Authority (seniors, people with disabilities)",
+    "property_name": "Northridge I",
+    "address": "1540 NE 177th St",
+    "phone": "206-574-1226",
+    "affordable_units": 69,
+    "ami_percent": 80,
+    "ami_label": "Up to 80%",
+    "bedrooms": [
+     0,
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "King County Housing Authority (seniors, people with disabilities)",
+    "property_name": "Northridge",
+    "address": "1530 NE 177th St",
+    "phone": "206-574-1226",
+    "affordable_units": 69,
+    "ami_percent": 80,
+    "ami_label": "Up to 80%",
+    "bedrooms": [
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "King County Housing Authority (seniors, people with disabilities)",
+    "property_name": "Paramount House",
+    "address": "1750 NE 145th St",
+    "phone": "206-574-1226",
+    "affordable_units": 69,
+    "ami_percent": 80,
+    "ami_label": "Up to 80%",
+    "bedrooms": [
+     0,
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "King County Housing Authority (seniors, people with disabilities)",
+    "property_name": "Westminster Manor",
+    "address": "14701 Dayton Ave N",
+    "phone": "206-574-1261",
+    "affordable_units": 60,
+    "ami_percent": 80,
+    "ami_label": "Up to 80%",
+    "bedrooms": [
+     0,
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Subsidized housing",
+    "property_name": "Colonial Gardens",
+    "address": "15001 15th Ave NE",
+    "phone": "206-362-7209",
+    "affordable_units": 72,
+    "ami_percent": 50,
+    "ami_label": "30-50%",
+    "bedrooms": [
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Subsidized housing",
+    "property_name": "Compass at Ronald Commons",
+    "address": "17920 Linden Ave N",
+    "phone": "206-474-1450",
+    "affordable_units": 60,
+    "ami_percent": 50,
+    "ami_label": "30-50%",
+    "bedrooms": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Income-restricted housing",
+    "property_name": "192 Shoreline",
+    "address": "19022 Aurora Ave N",
+    "phone": "425-842-3295",
+    "affordable_units": 250,
+    "ami_percent": 60,
+    "ami_label": "50%, 60%",
+    "bedrooms": null
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "1602 NE 179th St",
+    "address": "1602 NE 179th St",
+    "phone": null,
+    "affordable_units": 1,
+    "ami_percent": 70,
+    "ami_label": "70%",
+    "bedrooms": [
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "3108 Lakeland Apartments",
+    "address": "3108 NE 145th St",
+    "phone": null,
+    "affordable_units": 4,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Alta Norra",
+    "address": "17712 15th Ave NE",
+    "phone": "206-984-6617",
+    "affordable_units": 46,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Arabella II",
+    "address": "17763 15th Ave NE",
+    "phone": "206-364-5050",
+    "affordable_units": 16,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Income-restricted housing",
+    "property_name": "Ballinger Commons",
+    "address": "2405 N 202nd Pl",
+    "phone": "206-367-3895",
+    "affordable_units": 243,
+    "ami_percent": 80,
+    "ami_label": "80%",
+    "bedrooms": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Canopy",
+    "address": "18815 Aurora Ave N",
+    "phone": "877-535-5462",
+    "affordable_units": 63,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Canopy 2",
+    "address": "18551 Aurora Ave N",
+    "phone": "877-535-5462",
+    "affordable_units": 33,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Civitas",
+    "address": "2152 N 185th St",
+    "phone": "425-496-7634",
+    "affordable_units": 5,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Geo",
+    "address": "17900 Midvale Ave N",
+    "phone": "206-962-3386",
+    "affordable_units": 33,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Interurban Lofts",
+    "address": "17020 Aurora Ave N",
+    "phone": "206-227-4387",
+    "affordable_units": 16,
+    "ami_percent": 70,
+    "ami_label": "70%",
+    "bedrooms": [
+     0
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Ion Town Center",
+    "address": "18004 Midvale Ave N",
+    "phone": "844-599-0177",
+    "affordable_units": 43,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Kinect",
+    "address": "18553 8th Ave NE",
+    "phone": "206-962-8753",
+    "affordable_units": 48,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Malmo",
+    "address": "1210 N 152nd St",
+    "phone": "206-367-4000",
+    "affordable_units": 26,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Income-restricted housing",
+    "property_name": "Meadowbrook",
+    "address": "1408 NW Richmond Beach Rd",
+    "phone": "206-546-1014",
+    "affordable_units": 58,
+    "ami_percent": 80,
+    "ami_label": "80%",
+    "bedrooms": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Modera",
+    "address": "17888 Linden Ave N",
+    "phone": "425-552-3005",
+    "affordable_units": 80,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Paceline",
+    "address": "17202 Aurora Ave N",
+    "phone": "833-324-4905",
+    "affordable_units": 45,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Paramount",
+    "address": "304 NE 152nd St",
+    "phone": null,
+    "affordable_units": 7,
+    "ami_percent": 70,
+    "ami_label": "70%",
+    "bedrooms": [
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Pinnacle One Apartments",
+    "address": "1719 N 185th St",
+    "phone": null,
+    "affordable_units": 3,
+    "ami_percent": 70,
+    "ami_label": "70%",
+    "bedrooms": [
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Polaris",
+    "address": "1220 NE 175th St",
+    "phone": "206-363-3050",
+    "affordable_units": 165,
+    "ami_percent": 70,
+    "ami_label": "70%",
+    "bedrooms": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Income-restricted housing",
+    "property_name": "Quinn by Vintage",
+    "address": "20057 Ballinger Way NE",
+    "phone": "206-222-1863",
+    "affordable_units": 226,
+    "ami_percent": 60,
+    "ami_label": "60%",
+    "bedrooms": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Sunrise Eleven",
+    "address": "20015 Ballinger Way NE",
+    "phone": "206-588-2961",
+    "affordable_units": 12,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "The 205",
+    "address": "1795 NE 205th St",
+    "phone": "206-402-3025",
+    "affordable_units": 15,
+    "ami_percent": 70,
+    "ami_label": "70%",
+    "bedrooms": [
+     0,
+     1
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "The Current",
+    "address": "15560 Westminster Way N",
+    "phone": "206-245-2949",
+    "affordable_units": 66,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "The Green Leaf",
+    "address": "17567 15th Ave NE",
+    "phone": "206-274-0055",
+    "affordable_units": 25,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "The Line",
+    "address": "132 NE 145th St",
+    "phone": "206-556-3049",
+    "affordable_units": 49,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "The Postmark",
+    "address": "17233 15th Ave N",
+    "phone": "206-580-0555",
+    "affordable_units": 49,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Two10",
+    "address": "18110 Midvale Ave N",
+    "phone": "564-234-4714",
+    "affordable_units": 210,
+    "ami_percent": 70,
+    "ami_label": "50%, 60%, 70%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Verdant",
+    "address": "108 NE 145th St",
+    "phone": "877-853-6851",
+    "affordable_units": 110,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "region": "Shoreline",
+    "county": "King",
+    "program": "Shoreline MFTE",
+    "property_name": "Zinnia",
+    "address": "2300 N 147th",
+    "phone": "855-305-5616",
+    "affordable_units": 60,
+    "ami_percent": 80,
+    "ami_label": "70%, 80%",
+    "bedrooms": [
+     0,
+     1,
+     2
+    ]
+   }
+  ]
+ }
+]

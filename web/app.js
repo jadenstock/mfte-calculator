@@ -8,6 +8,9 @@ const incomeTableBody = document.querySelector('#incomeTable tbody');
 const rentTableBody = document.querySelector('#rentTable tbody');
 const propertyTableBody = document.querySelector('#propertyTable tbody');
 const propertyStatus = document.getElementById('propertyStatus');
+const propertyDates = document.getElementById('propertyDates');
+const propertyArea = document.getElementById('propertyArea');
+const propertyFreshnessList = document.getElementById('propertyFreshnessList');
 const propertyDetails = document.getElementById('propertyDetails');
 const propertySummary = document.getElementById('propertySummary');
 const propertyShowAllBtn = document.getElementById('propertyShowAll');
@@ -322,52 +325,49 @@ function resolveEligibilityRegion(propertyRegion, county, eligibilityByRegion) {
   return null;
 }
 
+const AREA_ORDER = ['Seattle', 'Shoreline', 'East King County (ARCH)', 'Tacoma', 'Pierce County'];
+
 function buildPropertyMatches(eligibilityByRegion) {
-  if (!properties.length) return [];
-  const rows = properties
-    .map((row) => {
+  const { bedrooms } = getInput();
+  const thisYear = new Date().getFullYear();
+  return properties
+    .filter((row) => {
       const eligibilityRegion = resolveEligibilityRegion(row.region, row.county, eligibilityByRegion);
-      if (!eligibilityRegion) return null;
-      const regionRow = eligibilityByRegion.get(eligibilityRegion);
-      if (!regionRow || !regionRow.eligible) return null;
-      if (row.ami_percent !== null && regionRow.regionAmiPct !== null && regionRow.regionAmiPct > row.ami_percent) return null;
-      return {
-        ...row,
-        regionAmiPct: regionRow.regionAmiPct,
-      };
+      const regionRow = eligibilityRegion ? eligibilityByRegion.get(eligibilityRegion) : null;
+      if (!regionRow || !regionRow.eligible) return false;
+      if (row.ami_percent !== null && regionRow.regionAmiPct !== null && regionRow.regionAmiPct > row.ami_percent) return false;
+      if (row.bedrooms && !row.bedrooms.includes(bedrooms)) return false;
+      return !row.expiration_year || row.expiration_year >= thisYear;
     })
-    .filter(Boolean);
-  rows.sort((a, b) => {
-    if (a.region !== b.region) return a.region.localeCompare(b.region);
-    return (Number(b.affordable_units) || 0) - (Number(a.affordable_units) || 0);
-  });
-  return rows.slice(0, 120);
+    .sort(
+      (a, b) =>
+        AREA_ORDER.indexOf(a.region) - AREA_ORDER.indexOf(b.region) ||
+        (Number(b.affordable_units) || 0) - (Number(a.affordable_units) || 0) ||
+        String(a.property_name).localeCompare(String(b.property_name))
+    );
 }
 
-function bedroomAmiCap(row, bedrooms) {
-  if (bedrooms === 0) return row.studio_unit_ami ?? row.micro_unit_ami ?? row.ami_percent ?? null;
-  if (bedrooms === 1) return row.one_bedroom_ami ?? row.ami_percent ?? null;
-  if (bedrooms === 2) return row.two_bedroom_ami ?? row.ami_percent ?? null;
-  if (bedrooms === 3) return row.three_bedroom_ami ?? row.ami_percent ?? null;
-  return row.ami_percent ?? null;
+function incomeLimitLabel(row, bedrooms) {
+  const exact = row.ami_by_bedroom ? row.ami_by_bedroom[bedrooms] : null;
+  return exact ? `${exact}%` : row.ami_label || 'Ask building';
 }
 
-function bedroomRentCap(row, bedrooms) {
-  let value = null;
-  if (bedrooms === 0) value = row.studio_rent_cap ?? null;
-  if (bedrooms === 1) value = row.one_bedroom_rent_cap ?? null;
-  if (bedrooms === 2) value = row.two_bedroom_rent_cap ?? null;
-  if (bedrooms === 3) value = row.three_bedroom_rent_cap ?? null;
-  if (!Number.isFinite(Number(value))) return null;
-  if (Number(value) < 300) return null;
-  return Number(value);
+function renderAreaOptions() {
+  const selected = propertyArea.value;
+  const counts = new Map();
+  currentPropertyMatches.forEach((row) => counts.set(row.region, (counts.get(row.region) || 0) + 1));
+  propertyArea.innerHTML = [`<option value="">All areas (${currentPropertyMatches.length})</option>`]
+    .concat([...counts].map(([area, n]) => `<option value="${escapeHtml(area)}">${escapeHtml(area)} (${n})</option>`))
+    .join('');
+  propertyArea.value = counts.has(selected) ? selected : '';
 }
 
-function renderPropertyMatches(rows) {
+function renderPropertyMatches(matches) {
+  const rows = propertyArea.value ? matches.filter((row) => row.region === propertyArea.value) : matches;
   propertyTableBody.innerHTML = '';
   if (!rows.length) {
     propertyTableBody.innerHTML =
-      '<tr class="empty-row"><td colspan="8">No property matches yet for this input and current property dataset.</td></tr>';
+      '<tr class="empty-row"><td colspan="7">No property matches yet for this input and current property dataset.</td></tr>';
     propertyStatus.textContent = 'No current property matches.';
     propertySummary.textContent = 'Show property matches (0)';
     propertyShowAllBtn.style.display = 'none';
@@ -382,8 +382,6 @@ function renderPropertyMatches(rows) {
 
   visibleRows.forEach((row) => {
     const tr = document.createElement('tr');
-    const selectedAmiCap = bedroomAmiCap(row, bedrooms);
-    const selectedRentCap = bedroomRentCap(row, bedrooms);
     const contactParts = [];
     const safeWebsite = normalizeHttpUrl(row.website);
     if (safeWebsite) {
@@ -393,22 +391,17 @@ function renderPropertyMatches(rows) {
     if (safePhoneTel) {
       contactParts.push(`<a data-track="property-contact" href="tel:${encodeURIComponent(safePhoneTel)}">${escapeHtml(row.phone)}</a>`);
     }
-    const safeSourceUrl = normalizeHttpUrl(row.source_item_url);
-    if (!contactParts.length && safeSourceUrl) {
-      contactParts.push(`<a href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>`);
-    }
     const propertyCellHtml = `${escapeHtml(row.property_name || 'N/A')}${
       row.address ? `<br><span class="meta">${escapeHtml(row.address)}</span>` : ''
     }`;
     tr.innerHTML = `
       <td data-label="Region">${escapeHtml(row.region)}</td>
-      <td data-label="Property">${propertyCellHtml}</td>
+      <td data-label="Property"><div>${propertyCellHtml}</div></td>
       <td data-label="Program">${escapeHtml(row.program || 'N/A')}</td>
-      <td data-label="Affordable Units">${Number.isFinite(Number(row.affordable_units)) ? Number(row.affordable_units) : 'N/A'}</td>
-      <td data-label="Selected Bedroom AMI Cap">${Number.isFinite(Number(selectedAmiCap)) ? `${Number(selectedAmiCap)}%` : 'N/A'}</td>
-      <td data-label="Selected Bedroom Rent">${Number.isFinite(Number(selectedRentCap)) ? money(selectedRentCap) : 'N/A'}</td>
-      <td data-label="Expiration">${escapeHtml(row.expiration_date || 'N/A')}</td>
-      <td data-label="Contact">${contactParts.join(' | ') || 'N/A'}</td>
+      <td data-label="Affordable Units">${row.affordable_units || 'Not listed'}</td>
+      <td data-label="Income Limit (% of AMI)">${escapeHtml(incomeLimitLabel(row, bedrooms))}</td>
+      <td data-label="Affordable Until">${escapeHtml(row.expiration_year || 'Not listed')}</td>
+      <td data-label="Contact"><div>${contactParts.join('<br>') || 'Not listed'}</div></td>
     `;
     propertyTableBody.appendChild(tr);
   });
@@ -418,6 +411,7 @@ function recalc() {
   const { regionSummaries, programMatches, eligibilityByRegion } = buildMatches();
   const propertyMatches = buildPropertyMatches(eligibilityByRegion);
   currentPropertyMatches = propertyMatches;
+  renderAreaOptions();
   renderRegionSummary(regionSummaries);
   renderProgramMatches(programMatches);
   renderPropertyMatches(currentPropertyMatches);
@@ -473,6 +467,14 @@ function parseIsoDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+// Income limits come out once a year (around May), so they stay current until the next set is due.
+function limitsTier(effectiveDate) {
+  const t = freshnessTier(effectiveDate);
+  if (t.days === null) return t;
+  if (t.days <= 390) return { ...t, tier: 'fresh', label: 'Current' };
+  return { ...t, tier: 'stale', label: 'Outdated' };
+}
+
 function freshnessTier(effectiveDate) {
   const d = parseIsoDate(effectiveDate);
   if (!d) return { tier: 'unknown', label: 'Unknown', days: null };
@@ -513,27 +515,26 @@ function renderFreshness() {
     return a[0].localeCompare(b[0]);
   });
 
-  const tiers = entries.map(([, eff]) => freshnessTier(eff));
+  const tiers = entries.map(([, eff]) => limitsTier(eff));
   const newest = entries.reduce((acc, [, eff]) => {
     const d = parseIsoDate(eff);
     return d && (!acc || d > acc) ? d : acc;
   }, null);
   const overallTier = tiers.length
-    ? (tiers.some((t) => t.tier === 'fresh') ? 'fresh' : tiers.some((t) => t.tier === 'aging') ? 'aging' : 'stale')
+    ? (tiers.every((t) => t.tier === 'fresh') ? 'fresh' : tiers.some((t) => t.tier === 'fresh') ? 'aging' : 'stale')
     : 'unknown';
 
   const newestLabel = newest
     ? newest.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
     : 'unknown';
   freshnessSummary.innerHTML = `
-    <span class="freshness-chip freshness-${overallTier}">${overallTier === 'unknown' ? 'No dates' : overallTier === 'fresh' ? 'Up to date' : overallTier === 'aging' ? 'Some aging tables' : 'Outdated'}</span>
+    <span class="freshness-chip freshness-${overallTier}">${overallTier === 'unknown' ? 'No dates' : overallTier === 'fresh' ? 'Up to date' : overallTier === 'aging' ? 'Some tables outdated' : 'Outdated'}</span>
     <span class="freshness-meta">Newest published table: <strong>${escapeHtml(newestLabel)}</strong></span>
   `;
 
   freshnessList.innerHTML = entries
     .map(([program, eff]) => {
-      const t = freshnessTier(eff);
-      const ageText = t.days === null ? '' : t.days < 1 ? 'today' : `${t.days} day${t.days === 1 ? '' : 's'} old`;
+      const t = limitsTier(eff);
       const url = PROGRAM_URLS[program];
       const safeUrl = url ? normalizeHttpUrl(url) : null;
       const link = safeUrl
@@ -541,9 +542,9 @@ function renderFreshness() {
         : '';
       return `
         <li>
-          <span class="freshness-chip freshness-${t.tier}" title="${escapeHtml(ageText)}">${t.label}</span>
+          <span class="freshness-chip freshness-${t.tier}">${t.label}</span>
           <span class="freshness-program">${escapeHtml(displayProgramName(program))}</span>
-          <span class="freshness-date">${escapeHtml(formatDate(eff))}${ageText ? ` · ${escapeHtml(ageText)}` : ''}</span>
+          <span class="freshness-date">In effect since ${escapeHtml(formatDate(eff))}</span>
           ${link}
         </li>
       `;
@@ -572,16 +573,37 @@ async function loadData() {
   }
 }
 
+function renderPropertySources(sources) {
+  const oldest = sources.map((s) => s.checked).sort()[0];
+  propertyDates.textContent = `Property lists last checked ${formatDate(oldest)}. The date for each list is further down this page.`;
+  propertyFreshnessList.innerHTML = sources
+    .map((s) => {
+      const t = freshnessTier(s.updated);
+      return `
+        <li>
+          <span class="freshness-chip freshness-${t.tier}">${t.label}</span>
+          <span class="freshness-program">${escapeHtml(s.name)} (${Number(s.count)})</span>
+          <span class="freshness-date">Updated ${escapeHtml(formatDate(s.updated))} · checked ${escapeHtml(formatDate(s.checked))}</span>
+          <a href="${escapeHtml(normalizeHttpUrl(s.url) || '#')}" target="_blank" rel="noopener noreferrer">source</a>
+        </li>
+      `;
+    })
+    .join('');
+}
+
 async function loadProperties() {
   try {
     const response = await fetch('web/data/properties.json');
     if (!response.ok) throw new Error('Failed to load properties.json');
     const data = await response.json();
+    fetch('web/data/property_sources.json')
+      .then((r) => r.json())
+      .then(renderPropertySources)
+      .catch(console.warn);
     properties = data.map((row) => ({
       ...row,
       ami_percent: toNumber(row.ami_percent),
       affordable_units: toNumber(row.affordable_units),
-      mfte_units: toNumber(row.mfte_units),
     }));
     propertyStatus.textContent = `Loaded ${properties.length} property rows.`;
     recalc();
@@ -641,6 +663,10 @@ function markHelpfulVoted(vote, justVoted) {
 
 initHelpfulButtons();
 feedbackForm.addEventListener('submit', submitFeedback);
+propertyArea.addEventListener('change', () => {
+  showAllProperties = false;
+  renderPropertyMatches(currentPropertyMatches);
+});
 propertyShowAllBtn.addEventListener('click', () => {
   showAllProperties = !showAllProperties;
   renderPropertyMatches(currentPropertyMatches);

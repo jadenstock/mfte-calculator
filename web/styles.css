@@ -586,3 +586,55 @@ tbody td {
 .feedback-tab.is-hidden {
   display: none;
 }
+
+[hidden] {
+  display: none !important;
+}
+
+#propertyMap {
+  height: 420px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--border);
+  z-index: 0;
+}
+
+[data-theme='dark'] #propertyMap .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+.map-pin,
+.map-cluster {
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1f6f78;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 45%);
+}
+
+#propertyMap .map-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font: 600 13px 'IBM Plex Sans', sans-serif;
+}
+
+#propertyMap .leaflet-popup-content-wrapper,
+#propertyMap .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--ink);
+}
+
+#propertyMap .leaflet-popup-content {
+  font: 0.9rem/1.5 'IBM Plex Sans', sans-serif;
+}
+
+#propertyMap .leaflet-popup-content a {
+  color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  #propertyMap {
+    height: 320px;
+  }
+}

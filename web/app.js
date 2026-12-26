@@ -370,6 +370,101 @@ function withSource(link) {
   return url.href;
 }
 
+function searchLink(row) {
+  const query = [row.property_name, row.address, `${row.county} County WA apartments`].filter(Boolean).join(' ');
+  return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+}
+
+function contactLinks(row) {
+  const contactParts = [];
+  const safeWebsite = normalizeHttpUrl(row.website);
+  if (safeWebsite) {
+    contactParts.push(`<a data-track="property-contact" href="${escapeHtml(withSource(safeWebsite))}" target="_blank" rel="noopener">${websiteUses.get(row.website) > 3 ? "Owner's site" : 'Website'}</a>`);
+  } else {
+    contactParts.push(`<a data-track="property-contact" href="${searchLink(row)}" target="_blank" rel="noopener noreferrer">Look up</a>`);
+  }
+  const safePhoneTel = normalizePhoneForTel(row.phone);
+  if (safePhoneTel) {
+    contactParts.push(`<a data-track="property-contact" href="tel:${encodeURIComponent(safePhoneTel)}">${escapeHtml(row.phone)}</a>`);
+  }
+  contactParts.push(`<button type="button" class="link-button" data-message="${properties.indexOf(row)}">Draft a message</button>`);
+  return contactParts.join('<br>');
+}
+
+// The map library loads only once someone scrolls near the map.
+const mapElement = document.getElementById('propertyMap');
+const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+const CLUSTER = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/';
+let map = null;
+let mapPins = null;
+
+function loadAsset(url, integrity) {
+  return new Promise((resolve, reject) => {
+    const css = url.endsWith('.css');
+    const el = document.createElement(css ? 'link' : 'script');
+    if (css) el.rel = 'stylesheet';
+    el[css ? 'href' : 'src'] = url;
+    el.integrity = `sha384-${integrity}`;
+    el.crossOrigin = '';
+    el.onload = resolve;
+    el.onerror = reject;
+    document.head.appendChild(el);
+  });
+}
+
+async function startMap() {
+  try {
+    await Promise.all([
+      loadAsset(`${LEAFLET}.css`, 'sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'),
+      loadAsset(`${CLUSTER}MarkerCluster.css`, 'pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV'),
+      loadAsset(`${LEAFLET}.js`, 'cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'),
+    ]);
+    await loadAsset(`${CLUSTER}leaflet.markercluster.js`, 'eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr');
+  } catch {
+    mapElement.hidden = true;
+    document.getElementById('mapStatus').textContent = "The map couldn't load. The list below still works.";
+    return;
+  }
+  map = L.map(mapElement, { scrollWheelZoom: false }).setView([47.6, -122.3], 10);
+  map.on('click', () => map.scrollWheelZoom.enable());
+  mapElement.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+  mapPins = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    maxClusterRadius: 45,
+    iconCreateFunction: (cluster) => L.divIcon({ html: cluster.getChildCount(), className: 'map-cluster', iconSize: [36, 36] }),
+  }).addTo(map);
+  mapPins.on('click', () => track('map-used'));
+  renderMap();
+}
+
+function renderMap() {
+  if (!map) return;
+  const rows = propertyArea.value
+    ? currentPropertyMatches.filter((row) => row.region === propertyArea.value)
+    : currentPropertyMatches;
+  const located = rows.filter((row) => row.lat);
+  const { bedrooms } = getInput();
+  mapPins.clearLayers();
+  mapPins.addLayers(located.map((row) => L.marker([row.lat, row.lon], {
+    title: row.property_name || row.address,
+    icon: L.divIcon({ className: 'map-pin', iconSize: [18, 18] }),
+  }).bindPopup(() => `<strong>${escapeHtml(row.property_name || row.address)}</strong><br>${escapeHtml(row.address)}<br>
+    ${escapeHtml(row.program || '')}, income limit ${escapeHtml(incomeLimitLabel(row, bedrooms))}<br>${contactLinks(row)}`)));
+  if (located.length) map.fitBounds(L.latLngBounds(located.map((row) => [row.lat, row.lon])), { padding: [20, 20], maxZoom: 14 });
+  const missing = rows.length - located.length;
+  document.getElementById('mapStatus').textContent = missing ? `${missing} more in the list below couldn't be placed on the map.` : '';
+}
+
+new IntersectionObserver((entries, observer) => {
+  if (!entries.some((entry) => entry.isIntersecting)) return;
+  observer.disconnect();
+  startMap();
+}, { rootMargin: '300px' }).observe(mapElement);
+
 function renderPropertyMatches(matches) {
   const rows = propertyArea.value ? matches.filter((row) => row.region === propertyArea.value) : matches;
   propertyTableBody.innerHTML = '';
@@ -388,19 +483,6 @@ function renderPropertyMatches(matches) {
 
   visibleRows.forEach((row) => {
     const tr = document.createElement('tr');
-    const contactParts = [];
-    const safeWebsite = normalizeHttpUrl(row.website);
-    if (safeWebsite) {
-      contactParts.push(`<a data-track="property-contact" href="${escapeHtml(withSource(safeWebsite))}" target="_blank" rel="noopener">${websiteUses.get(row.website) > 3 ? "Owner's site" : 'Website'}</a>`);
-    } else {
-      const query = [row.property_name, row.address, `${row.county} County WA apartments`].filter(Boolean).join(' ');
-      contactParts.push(`<a data-track="property-contact" href="https://www.google.com/search?q=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer">Look up</a>`);
-    }
-    const safePhoneTel = normalizePhoneForTel(row.phone);
-    if (safePhoneTel) {
-      contactParts.push(`<a data-track="property-contact" href="tel:${encodeURIComponent(safePhoneTel)}">${escapeHtml(row.phone)}</a>`);
-    }
-    contactParts.push(`<button type="button" class="link-button" data-message="${properties.indexOf(row)}">Draft a message</button>`);
     const propertyCellHtml = `${escapeHtml(row.property_name || 'N/A')}${
       row.address ? `<br><span class="meta">${escapeHtml(row.address)}</span>` : ''
     }`;
@@ -411,7 +493,7 @@ function renderPropertyMatches(matches) {
       <td data-label="Affordable Units">${row.affordable_units || 'Not listed'}</td>
       <td data-label="Income Limit (% of AMI)">${escapeHtml(incomeLimitLabel(row, bedrooms))}</td>
       <td data-label="Affordable Until">${escapeHtml(row.expiration_year || 'Not listed')}</td>
-      <td data-label="Contact"><div>${contactParts.join('<br>') || 'Not listed'}</div></td>
+      <td data-label="Contact"><div>${contactLinks(row)}</div></td>
     `;
     propertyTableBody.appendChild(tr);
   });
@@ -426,6 +508,7 @@ function recalc() {
   renderRegionSummary(regionSummaries);
   renderProgramMatches(programMatches);
   renderPropertyMatches(currentPropertyMatches);
+  renderMap();
 }
 
 async function submitFeedback(event) {
@@ -686,6 +769,7 @@ propertyArea.addEventListener('change', () => {
   track('properties-browsed');
   showAllProperties = false;
   renderPropertyMatches(currentPropertyMatches);
+  renderMap();
 });
 propertyShowAllBtn.addEventListener('click', () => {
   showAllProperties = !showAllProperties;
@@ -701,6 +785,15 @@ const messageDialog = document.getElementById('messageDialog');
 const messageText = document.getElementById('messageText');
 const messageStatus = document.getElementById('messageStatus');
 let messageRow = null;
+
+// Best place to paste a message: the site's contact page, then the site, then a search.
+function contactTarget(row) {
+  const page = normalizeHttpUrl(row.contact_page);
+  const site = normalizeHttpUrl(row.website);
+  if (page) return [withSource(page), 'contact page'];
+  if (site) return [withSource(site), 'website'];
+  return [searchLink(row), 'search'];
+}
 
 function draftMessage(row) {
   const { household, income, bedrooms } = getInput();
@@ -718,14 +811,21 @@ Thank you,
 }
 
 // The draft stays in the visitor's browser. Only the fact that someone used it is counted, never the text.
-propertyTableBody.addEventListener('click', (event) => {
+document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-message]');
   if (!button) return;
   messageRow = properties[Number(button.dataset.message)];
   document.getElementById('messageTitle').textContent = `Message ${messageRow.property_name || messageRow.address}`;
+  const [link, label] = contactTarget(messageRow);
+  document.getElementById('messageEmail').hidden = !messageRow.email;
+  const contactButton = document.getElementById('messageContact');
+  contactButton.textContent = label === 'search' ? 'Copy and search' : `Copy and open ${label}`;
+  contactButton.dataset.link = link;
   document.getElementById('messageHint').textContent = messageRow.email
-    ? 'Your email app will open with their address filled in. Nothing is sent until you send it.'
-    : "We don't have an email address for this building. Copy the text into the contact form on its website, or open it in email and add an address yourself.";
+    ? `Your email app will open with ${messageRow.email} filled in. Nothing is sent until you send it.`
+    : label === 'search'
+      ? "We don't have an email or website for this building. We'll copy your message and search for the building, so you can find where to send it."
+      : `We don't have an email for this building. We'll copy your message and open its ${label}, so you can paste it there.`;
   messageText.value = draftMessage(messageRow);
   messageStatus.textContent = '';
   messageDialog.showModal();
@@ -734,6 +834,13 @@ document.getElementById('messageEmail').addEventListener('click', () => {
   const subject = `Income-restricted units at ${messageRow.property_name || messageRow.address}`;
   track('message-drafted');
   window.location.href = `mailto:${messageRow.email || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(messageText.value.replace(/\n/g, '\r\n'))}`;
+});
+document.getElementById('messageContact').addEventListener('click', (event) => {
+  // Copying this way finishes before the new tab takes focus.
+  messageText.select();
+  messageStatus.textContent = document.execCommand('copy') ? 'Copied. Now paste it on the page that opened.' : 'Select the text and copy it.';
+  track('message-drafted');
+  window.open(event.currentTarget.dataset.link, '_blank', 'noopener');
 });
 document.getElementById('messageCopy').addEventListener('click', async () => {
   try {

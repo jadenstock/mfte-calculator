@@ -29,6 +29,8 @@ PIERCE = "https://services2.arcgis.com/1UvBaQ5y1ubjUPmd/arcgis/rest/services/Pie
 ARCH_PAGE = "https://www.archhousing.org/affordable-apartment-list"
 MANUAL = Path(__file__).resolve().parent / "manual_properties.json"  # lists that can't be downloaded by script
 PHONE = re.compile(r"\(?(\d{3})\)?[-. /]*(\d{3})[-. ]*(\d{4})(?!\d)")
+from locate import add_locations
+
 BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36"
 YEAR = dt.date.today().year
 
@@ -226,6 +228,11 @@ def drop_dead_websites(rows):
             sys.exit("Too many websites look dead. Check your internet connection.")
         urls = sorted({r["website"] for r in rows if r["website"]})
         bad = {u for u, b in zip(urls, pool.map(broken, urls)) if b}
+    contacts = json.loads((Path(__file__).resolve().parent / "website_contacts.json").read_text())
+    for r in rows:
+        found = contacts.get(r["website"], {})
+        r["email"] = r.get("email") or found.get("email")
+        r["contact_page"] = found.get("contact")
     if len(bad) > 0.1 * len(urls):
         sys.exit(f"{len(bad)} links look broken, which is too many to be real. Check before publishing.")
     for r in rows:
@@ -266,6 +273,7 @@ def main():
 
     rows = [r for group in lists.values() for r in group]
     drop_dead_websites(rows)
+    add_locations(rows)
     (DATA / "properties.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
     (DATA / "property_sources.json").write_text(json.dumps(sources, indent=2, ensure_ascii=False) + "\n")
     print(f"Total {len(rows)}")
